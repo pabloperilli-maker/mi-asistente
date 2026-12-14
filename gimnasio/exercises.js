@@ -814,6 +814,30 @@
       yt: 'remo en T técnica correcta'
     },
     {
+      id: 'sentadilla_landmine', extra: true, n: 'Sentadilla en landmine', p: 'squat', eq: ['gym'], tool: 'disco',
+      img: 'Goblet_Squat', c: true, lvl: 1, r: 0.2, lower: true, avoid: [],
+      m: 'Cuádriceps, glúteos, core',
+      tips: ['Extremo de la barra del landmine tomado con ambas manos a la altura del pecho, codos abajo.', 'Pies al ancho de hombros, un poco adelantados respecto de la barra.', 'Bajá con el torso erguido llevando la cadera atrás y abajo; rodillas en línea con los pies.', 'Subí empujando el piso. La imagen es de referencia (sentadilla goblet): mirá el video para la versión landmine.'],
+      errs: ['Rodillas hacia adentro.', 'Levantar los talones.', 'Redondear la espalda abajo.'],
+      yt: 'sentadilla landmine técnica'
+    },
+    {
+      id: 'remo_supino', extra: true, n: 'Remo con barra toma supina', p: 'hPull', eq: ['gym'], tool: 'barra',
+      img: 'Reverse_Grip_Bent-Over_Rows', c: true, lvl: 1, r: 0.45, lower: false, avoid: ['lumbar'],
+      m: 'Dorsales, romboides, bíceps',
+      tips: ['Barra con las palmas hacia arriba, manos al ancho de hombros.', 'Rodillas apenas flexionadas, torso inclinado unos 45° con la espalda neutra.', 'Llevá la barra al ombligo con los codos pegados al cuerpo y apretá la espalda arriba.', 'Bajá controlado sin perder la posición del torso.'],
+      errs: ['Incorporarse para mover la barra.', 'Redondear la espalda.', 'Tirar solo con los brazos.'],
+      yt: 'remo con barra agarre supino técnica'
+    },
+    {
+      id: 'aductor_maquina', extra: true, n: 'Aductor en máquina', p: 'adduct', eq: ['gym'], tool: 'maquina',
+      img: 'Thigh_Adductor', c: false, lvl: 1, r: 0.4, lower: true, avoid: [],
+      m: 'Aductores (cara interna del muslo)',
+      tips: ['Sentada con la espalda apoyada, almohadillas del lado interno de las rodillas.', 'Cerrá las piernas apretando la cara interna de los muslos y volvé lento.', '"F" = al fallo: hacé todas las repeticiones que puedas con buena técnica.'],
+      errs: ['Soltar el peso de golpe al abrir.', 'Despegar la espalda del respaldo.'],
+      yt: 'aductor en máquina técnica'
+    },
+    {
       id: 'sumo_landmine', extra: true, n: 'Sentadilla sumo con landmine', p: 'squat', eq: ['gym'], tool: 'disco',
       img: 'Sumo_Deadlift', c: true, lvl: 1, r: 0.25, lower: true, avoid: [],
       m: 'Glúteos, aductores, cuádriceps',
@@ -878,6 +902,7 @@
     biceps: 'Bíceps',
     triceps: 'Tríceps',
     abduct: 'Abductores / glúteo medio',
+    adduct: 'Aductores',
     glute: 'Glúteo (aislado)',
     front: 'Hombro frontal',
     core: 'Core / abdomen',

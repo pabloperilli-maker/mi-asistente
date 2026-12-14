@@ -9,7 +9,7 @@
   // Estado
   // ------------------------------------------------------------------
   const KEY = 'rutinaGim.v1';
-  const APP_VERSION = '6';
+  const APP_VERSION = '7';
   const DEFAULT_SETTINGS = { sound: true, volume: 0.8, vibrate: true, notify: false, wakeLock: true };
   let S = load();
   let tab = 'hoy';
@@ -25,6 +25,17 @@
       }
     } catch (e) { /* almacenamiento no disponible */ }
     return { profile: null, plan: null, logs: [], bw: [], active: null, settings: { ...DEFAULT_SETTINGS }, videos: {} };
+  }
+  // Si se publicó una versión nueva de una rutina del profe, reemplaza la anterior (el historial se conserva).
+  function upgradeTemplates(s) {
+    ROUTINES.forEach((tpl) => {
+      const ver = tpl.version || 1;
+      if (s.savedPlans && s.savedPlans[tpl.id] && (s.savedPlans[tpl.id].tplVer || 1) < ver) delete s.savedPlans[tpl.id];
+      if (s.plan && s.plan.custom && s.plan.tplId === tpl.id && (s.plan.tplVer || 1) < ver && !s.active) {
+        const np = buildCustomPlan(tpl); np.weekdays = s.plan.weekdays || np.weekdays;
+        s.plan = np; s.upgradedMsg = `${tpl.short}: rutina actualizada a la nueva planilla (semana 1)`;
+      }
+    });
   }
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('No se pudo guardar en este dispositivo'); }
@@ -361,31 +372,40 @@
       ]
     },
     {
-      id: 'luciana', name: 'Rutina de Luciana (3 días, 5 semanas)', short: 'Luciana',
+      id: 'luciana', version: 2, name: 'Rutina de Luciana (3 días, 5 semanas · dic. 2026)', short: 'Luciana',
       days: [
-        { name: 'Día 1', focus: 'Pierna · pecho · hombros · tríceps', items: [
-          { exId: 'sentadilla_press_landmine', role: 'main', weeks: [['4x8', ''], ['3x8 1x5', '0/15'], ['2x8 2x5', ''], ['1x8 3x5', ''], ['4x5', '']] },
-          { exId: 'prensa', role: 'main', note: 'Pirámide: cada serie con más peso y menos repeticiones.', weeks: [['1x10 1x8 1x6', '80/90/100'], ['1x10 1x8 1x6', '80/90/100'], ['1x10 1x8 1x6', ''], ['1x10 1x8 1x6', ''], ['1x10 1x8 1x6', '']] },
-          { exId: 'press_banca', role: 'main', weeks: [['4x5', '5'], ['3x5 1x3', '5/7.5'], ['2x5 2x3', ''], ['1x5 3x3', ''], ['1x5 4x3', '']] },
-          { exId: 'vuelos_combinados', role: 'acc', weeks: [['3x8', '6'], ['3x8', '6'], ['3x8', '6'], ['3x8', ''], ['3x8', '']] },
-          { exId: 'frances_db', role: 'acc', weeks: [['3x10', '5'], ['3x10', '5'], ['3x10', '5'], ['3x10', ''], ['3x10', '']] },
-          { exId: 'abductor_polea', role: 'acc', side: true, weeks: [['3x10', '10'], ['3x10', '10'], ['3x10', '10'], ['3x10', ''], ['3x10', '']] }
+        { name: 'Día 1', focus: 'Pierna · pecho · hombros · tríceps',
+          warmup: ['Rotador con banda de goma: 3×6', 'Plancha en fitball: 3×20 s', 'Rock back: 3×6'],
+          finisher: { title: 'Circuito final: 4 vueltas', items: ['Vitalizaciones: 20 s', 'Mountain climbers laterales: 10 por lado', 'Salto tijera en step: 20 s'] },
+          items: [
+          { exId: 'sentadilla_landmine', role: 'main', weeks: [['4x8', ''], ['3x8 1x5', ''], ['2x8 2x5', ''], ['1x8 3x5', ''], ['4x5', '']] },
+          { exId: 'prensa', role: 'main', weeks: [['4x6', '90'], ['4x6', ''], ['4x6', ''], ['4x6', ''], ['4x6', '']] },
+          { exId: 'press_banca', role: 'main', note: 'Series de 5, 3 y 2 repeticiones: subí el peso a medida que bajan las repeticiones. Confirmá los kilos con el profe.', weeks: [['1x5 1x3 3x2', ''], ['1x5 1x3 3x2', ''], ['1x5 1x3 3x2', ''], ['1x5 1x3 3x2', ''], ['1x5 1x3 3x2', '']] },
+          { exId: 'elevaciones_laterales', role: 'acc', weeks: [['3x8', ''], ['3x8', ''], ['3x8', ''], ['3x8', ''], ['3x8', '']] },
+          { exId: 'fondos_banco', role: 'acc', weeks: [['3x10', ''], ['3x10', ''], ['3x10', ''], ['3x10', ''], ['3x10', '']] },
+          { exId: 'extension_cuad', role: 'acc', side: true, note: 'A una pierna.', weeks: [['3x10', ''], ['3x10', ''], ['3x10', ''], ['3x10', ''], ['3x10', '']] }
         ] },
-        { name: 'Día 2', focus: 'Isquiotibiales · espalda · glúteos · bíceps', items: [
-          { exId: 'rumano', role: 'main', weeks: [['4x6', '15'], ['3x6 1x5', '15'], ['2x6 2x5', '15/20'], ['1x6 3x5', ''], ['4x5', '']] },
+        { name: 'Día 2', focus: 'Glúteos · espalda · isquiotibiales · bíceps',
+          warmup: ['Extensión de rodilla para isquios: 3×6 por lado', 'Gato bueno / gato malo: 3×6', 'Superman: 3×6 por lado'],
+          finisher: { title: 'Circuito final: 4 vueltas', items: ['Bolita: 8', 'Plancha alta con arrastre: 5 por lado', 'Plancha lateral con rotación: 5 por lado'] },
+          items: [
+          { exId: 'hip_thrust', role: 'main', weeks: [['4x6', ''], ['4x6', ''], ['4x6', ''], ['4x6', ''], ['4x6', '']] },
           { exId: 'dominadas_rack', role: 'main', weeks: [['4x8', ''], ['4x8', ''], ['4x8', ''], ['4x8', ''], ['4x8', '']] },
-          { exId: 'remo_barra', role: 'main', weeks: [['3x8', '20'], ['3x8', '20'], ['3x8', '25'], ['3x8', ''], ['3x8', '']] },
-          { exId: 'pm_1pierna', role: 'main', weeks: [['3x6y6', '10'], ['3x6y6', '10'], ['3x6y6', '10'], ['3x6y6', ''], ['3x6y6', '']] },
-          { exId: 'patada_polea', role: 'acc', side: true, weeks: [['3x10', '15'], ['3x10', '15'], ['3x10', '20'], ['3x10', ''], ['3x10', '']] },
-          { exId: 'biceps_polea', role: 'acc', weeks: [['3x12', '15'], ['3x12', '15'], ['3x12', '20'], ['3x12', ''], ['3x12', '']] }
+          { exId: 'remo_supino', role: 'main', weeks: [['3x8', ''], ['3x8', ''], ['3x8', ''], ['3x8', ''], ['3x8', '']] },
+          { exId: 'pm_1pierna', role: 'main', weeks: [['3x6y6', ''], ['3x6y6', ''], ['3x6y6', ''], ['3x6y6', ''], ['3x6y6', '']] },
+          { exId: 'patada_polea', role: 'acc', side: true, weeks: [['3x10', ''], ['3x10', ''], ['3x10', ''], ['3x10', ''], ['3x10', '']] },
+          { exId: 'curl_barra', role: 'acc', weeks: [['3x12', ''], ['3x12', ''], ['3x12', ''], ['3x12', ''], ['3x12', '']] }
         ] },
-        { name: 'Día 3', focus: 'Sentadilla con tempo · espalda · glúteos · hombros', items: [
-          { exId: 'sentadilla', role: 'main', note: 'Tempo 4-2-1: 4 s bajando, 2 s de pausa abajo y 1 s subiendo.', weeks: [['4x5', ''], ['3x5 1x4', ''], ['2x5 2x4', '7.5'], ['1x5 3x4', ''], ['1x5 4x4', '']] },
-          { exId: 'dorsal_1brazo', role: 'main', weeks: [['4x6y6', '20'], ['4x6y6', '20'], ['4x6y6', '20'], ['4x6y6', ''], ['4x6y6', '']] },
-          { exId: 'hip_thrust', role: 'main', note: 'Con banda elástica en las rodillas, empujándolas hacia afuera todo el tiempo.', weeks: [['3x12', '60'], ['3x12', '60'], ['3x12', '60'], ['3x12', ''], ['3x12', '']] },
-          { exId: 'remo_t', role: 'main', weeks: [['3x8', '10'], ['3x8', '10'], ['3x8', '10'], ['3x8', ''], ['3x8', '']] },
-          { exId: 'face_pull', role: 'acc', note: 'Pausa de 2 segundos atrás en cada repetición.', weeks: [['3x8', '20'], ['3x8', '20'], ['3x8', '20'], ['3x8', ''], ['3x8', '']] },
-          { exId: 'sumo_landmine', role: 'main', weeks: [['3x10', '20'], ['3x10', '20'], ['3x10', '20'], ['3x10', ''], ['3x10', '']] }
+        { name: 'Día 3', focus: 'Sentadilla con pausa · espalda · glúteos · hombros',
+          warmup: ['Open book en estocada contra la pared: 3×6 por lado', 'Bicho muerto: 3×6 por lado', 'Psoas e isquios: 3×6 por lado'],
+          finisher: { title: 'Circuito final: 4 vueltas', items: ['Vitalizaciones: 20 s', 'Mountain climbers laterales: 10 por lado', 'Salto tijera en step: 20 s'] },
+          items: [
+          { exId: 'sentadilla', role: 'main', note: 'Pausa de 3 segundos abajo en cada repetición.', weeks: [['4x5', ''], ['3x5 1x4', ''], ['2x5 2x4', ''], ['1x5 3x4', ''], ['1x5 4x4', '']] },
+          { exId: 'jalon', role: 'main', weeks: [['4x6', ''], ['4x6', ''], ['4x6', ''], ['4x6', ''], ['4x6', '']] },
+          { exId: 'hip_thrust', role: 'main', note: 'La planilla dice "5x5\"": lo tomé como 5 segundos de pausa arriba. Confirmalo con el profe.', weeks: [['3x15', ''], ['3x15', ''], ['3x15', ''], ['3x15', ''], ['3x15', '']] },
+          { exId: 'remo_t', role: 'main', weeks: [['4x6', ''], ['4x6', ''], ['4x6', ''], ['4x6', ''], ['4x6', '']] },
+          { exId: 'vuelos_posteriores_banco', role: 'acc', weeks: [['3x8', ''], ['3x8', ''], ['3x8', ''], ['3x8', ''], ['3x8', '']] },
+          { exId: 'aductor_maquina', role: 'acc', weeks: [['2xF', ''], ['2xF', ''], ['2xF', ''], ['2xF', ''], ['2xF', '']] }
         ] }
       ]
     }
@@ -396,6 +416,8 @@
     const parts = String(str || '').toLowerCase().replace(/[,+]/g, ' ').split(/\s+/).filter(Boolean);
     const groups = []; let side = false;
     for (const p of parts) {
+      const f = p.match(/^(\d+)[x×*]f$/);
+      if (f && +f[1] >= 1) { groups.push({ n: +f[1], reps: 12, fail: true }); continue; }
       const m = p.match(/^(\d+)[x×*](\d+)(?:y(\d+))?$/);
       if (!m || +m[1] < 1 || +m[2] < 1) return null;
       if (m[3]) side = true;
@@ -419,7 +441,8 @@
   }
   // Compatibilidad con el formato anterior { sets, reps, kg }.
   const weekGroups = (w) => (w.groups ? w.groups : [{ n: w.sets, reps: w.reps, kg: w.kg }]);
-  const schemeTxt = (gs) => gs.map((g) => `${g.n}x${g.reps}`).join(' ');
+  const repTxt = (g, x = '×') => (g.fail ? (x === 'x' ? `${g.n}xF` : `${g.n} × al fallo`) : `${g.n}${x}${g.reps}`);
+  const schemeTxt = (gs) => gs.map((g) => repTxt(g, 'x')).join(' ');
   function kgTxt(gs) {
     if (gs.every((g) => g.kg == null)) return '';
     if (gs.every((g) => g.kg === gs[0].kg)) return fmtN(gs[0].kg);
@@ -429,7 +452,7 @@
   function buildCustomPlan(tpl) {
     const p = S.profile;
     const days = tpl.days.map((d) => ({
-      name: d.name, focus: d.focus,
+      name: d.name, focus: d.focus, warmup: d.warmup || null, finisher: d.finisher || null,
       items: d.items.map((it) => {
         const weeks = it.weeks.map(([sch, k]) => weekFrom(sch, k));
         return {
@@ -442,7 +465,7 @@
     }));
     const nWeeks = Math.max(...days.flatMap((d) => d.items.map((i) => i.weeks.length)));
     return {
-      custom: true, tplId: tpl.id, id: uid(), createdAt: new Date().toISOString(),
+      custom: true, tplId: tpl.id, tplVer: tpl.version || 1, id: uid(), createdAt: new Date().toISOString(),
       split: tpl.name, weekdays: E.spreadDays(p.weekdays && p.weekdays.length ? p.weekdays : [1, 3, 5], days.length),
       daysPerWeek: days.length, nWeeks, week: 1, nextIdx: 0,
       recDays: { why: 'Rutina cargada a partir de la planilla del profesor/a.' },
@@ -467,7 +490,7 @@
   function schemeLabel(it) {
     if (!it.groups) return `${it.sets} × ${rng(it)}`;
     const gs = it.groups;
-    const sch = gs.length > 1 ? gs.map((g) => `${g.n}×${g.reps}`).join(' + ') : `${gs[0].n} × ${gs[0].reps}`;
+    const sch = gs.length > 1 ? gs.map((g) => repTxt(g)).join(' + ') : (gs[0].fail ? `${gs[0].n} × al fallo` : `${gs[0].n} × ${gs[0].reps}`);
     const k = kgTxt(gs);
     return `${sch}${sideTxt(it)}${k ? ` · ${k} kg` : ''}`;
   }
@@ -493,7 +516,7 @@
       return rec;
     }
     const gs = r.groups || [];
-    const plan = gs.map((g) => `${g.n}×${g.reps}${g.kg != null ? ` con ${kg(g.kg)}` : ''}`).join(' + ');
+    const plan = gs.map((g) => `${repTxt(g)}${g.kg != null ? ` con ${kg(g.kg)}` : ''}`).join(' + ');
     if (ex.r == null) return { kind: 'start', w: null, msg: `Semana ${curWeek()}: ${plan}${sideTxt(r)} con tu peso corporal.` };
     if (gs.every((g) => g.kg != null)) {
       return { kind: 'start', w: gs[0].kg, perHand, msg: `Semana ${curWeek()} de tu rutina: ${plan}${sideTxt(r)}.` };
@@ -666,9 +689,11 @@
       <section class="card day">
         <div class="row between"><h3>Día ${di + 1}: ${esc(d.name)}</h3><span class="pill">~${E.dayMinutes({ items: d.items.map(resolve) })} min</span></div>
         <p class="muted small">${esc(d.focus)}</p>
+        ${d.warmup ? `<p class="small blk-t"><b>Entrada en calor:</b> ${d.warmup.map(esc).join(' · ')}</p>` : ''}
         <ul class="plan-list">
           ${d.items.map((it, ii) => planRow(it, di, ii)).join('')}
         </ul>
+        ${d.finisher ? `<p class="small blk-t"><b>${esc(d.finisher.title)}:</b> ${d.finisher.items.map(esc).join(' · ')}</p>` : ''}
         ${plan.custom ? `<button class="link small" data-action="add-ex" data-d="${di}">+ Agregar ejercicio</button>` : ''}
       </section>`).join('')}
 
@@ -867,7 +892,7 @@
       const rows = [];
       it.groups.forEach((g) => {
         const w = ex.r == null ? null : (g.kg != null ? g.kg : (g.fallback != null ? g.fallback : null));
-        for (let k = 0; k < g.n; k++) rows.push({ w, pw: w, t: g.reps, reps: null, done: false });
+        for (let k = 0; k < g.n; k++) rows.push({ w, pw: w, t: g.fail ? 'fallo' : g.reps, reps: null, done: false });
       });
       return rows;
     }
@@ -924,8 +949,9 @@
       </header>
       <div class="w-progress"><div style="width:${totalSets ? (doneSets / totalSets) * 100 : 0}%"></div></div>
       <div class="w-body">
-        <div class="card warmup"><b>Entrada en calor</b><p class="small">5 min de cardio suave + movilidad articular. Después, series de aproximación del primer ejercicio.</p></div>
+        ${day.warmup ? `<div class="card warmup"><b>Entrada en calor</b><ul class="small blk">${day.warmup.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : '<div class="card warmup"><b>Entrada en calor</b><p class="small">5 min de cardio suave + movilidad articular. Después, series de aproximación del primer ejercicio.</p></div>'}
         ${a.items.map((it, i) => workoutCard(it, i)).join('')}
+        ${day.finisher ? `<div class="card warmup"><b>${esc(day.finisher.title)}</b><ul class="small blk">${day.finisher.items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
         <button class="btn btn-primary btn-block big" data-action="w-finish">Terminar entrenamiento</button>
         <button class="btn btn-ghost btn-block" data-action="w-cancel">Descartar entrenamiento</button>
         <div style="height:180px"></div>
@@ -1004,7 +1030,7 @@
   function setDone(i, s, fromTimer = false) {
     const a = S.active; const it = a.items[i]; const r = it.rows[s]; const ex = BY_ID[it.exId];
     if (r.done && !fromTimer) { r.done = false; save(); renderWorkout(); return; }
-    if (r.reps == null || r.reps === '') r.reps = r.t != null ? r.t : it.lo;
+    if (r.reps == null || r.reps === '') r.reps = typeof r.t === 'number' ? r.t : it.lo;
     if (ex.r != null && (r.w == null)) { toast('Cargá el peso usado'); return; }
     r.done = true;
     // Propagar el peso a las series siguientes que no estén hechas
@@ -1576,6 +1602,8 @@
   // ------------------------------------------------------------------
   // Inicio
   // ------------------------------------------------------------------
+  upgradeTemplates(S);
+  if (S.upgradedMsg) { const m = S.upgradedMsg; delete S.upgradedMsg; save(); setTimeout(() => toast(m), 400); }
   render();
   if (S.active) {
     // retomar automáticamente un entrenamiento en curso
