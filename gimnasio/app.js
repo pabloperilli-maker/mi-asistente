@@ -9,7 +9,7 @@
   // Estado
   // ------------------------------------------------------------------
   const KEY = 'rutinaGim.v1';
-  const APP_VERSION = '7';
+  const APP_VERSION = '8';
   const DEFAULT_SETTINGS = { sound: true, volume: 0.8, vibrate: true, notify: false, wakeLock: true };
   let S = load();
   let tab = 'hoy';
@@ -31,6 +31,12 @@
     ROUTINES.forEach((tpl) => {
       const ver = tpl.version || 1;
       if (s.savedPlans && s.savedPlans[tpl.id] && (s.savedPlans[tpl.id].tplVer || 1) < ver) delete s.savedPlans[tpl.id];
+      // v2 → v3 de Luciana: solo se quitan entrada en calor y circuito, sin reiniciar semana ni cambios.
+      [s.plan, ...Object.values(s.savedPlans || {})].forEach((pl) => {
+        if (pl && pl.custom && pl.tplId === 'luciana' && pl.tplVer === 2 && tpl.id === 'luciana') {
+          pl.days.forEach((d) => { delete d.warmup; delete d.finisher; }); pl.tplVer = 3; s.needSave = true;
+        }
+      });
       if (s.plan && s.plan.custom && s.plan.tplId === tpl.id && (s.plan.tplVer || 1) < ver && !s.active) {
         const np = buildCustomPlan(tpl); np.weekdays = s.plan.weekdays || np.weekdays;
         s.plan = np; s.upgradedMsg = `${tpl.short}: rutina actualizada a la nueva planilla (semana 1)`;
@@ -372,11 +378,9 @@
       ]
     },
     {
-      id: 'luciana', version: 2, name: 'Rutina de Luciana (3 días, 5 semanas · dic. 2026)', short: 'Luciana',
+      id: 'luciana', version: 3, name: 'Rutina de Luciana (3 días, 5 semanas · dic. 2026)', short: 'Luciana',
       days: [
         { name: 'Día 1', focus: 'Pierna · pecho · hombros · tríceps',
-          warmup: ['Rotador con banda de goma: 3×6', 'Plancha en fitball: 3×20 s', 'Rock back: 3×6'],
-          finisher: { title: 'Circuito final: 4 vueltas', items: ['Vitalizaciones: 20 s', 'Mountain climbers laterales: 10 por lado', 'Salto tijera en step: 20 s'] },
           items: [
           { exId: 'sentadilla_landmine', role: 'main', weeks: [['4x8', ''], ['3x8 1x5', ''], ['2x8 2x5', ''], ['1x8 3x5', ''], ['4x5', '']] },
           { exId: 'prensa', role: 'main', weeks: [['4x6', '90'], ['4x6', ''], ['4x6', ''], ['4x6', ''], ['4x6', '']] },
@@ -386,8 +390,6 @@
           { exId: 'extension_cuad', role: 'acc', side: true, note: 'A una pierna.', weeks: [['3x10', ''], ['3x10', ''], ['3x10', ''], ['3x10', ''], ['3x10', '']] }
         ] },
         { name: 'Día 2', focus: 'Glúteos · espalda · isquiotibiales · bíceps',
-          warmup: ['Extensión de rodilla para isquios: 3×6 por lado', 'Gato bueno / gato malo: 3×6', 'Superman: 3×6 por lado'],
-          finisher: { title: 'Circuito final: 4 vueltas', items: ['Bolita: 8', 'Plancha alta con arrastre: 5 por lado', 'Plancha lateral con rotación: 5 por lado'] },
           items: [
           { exId: 'hip_thrust', role: 'main', weeks: [['4x6', ''], ['4x6', ''], ['4x6', ''], ['4x6', ''], ['4x6', '']] },
           { exId: 'dominadas_rack', role: 'main', weeks: [['4x8', ''], ['4x8', ''], ['4x8', ''], ['4x8', ''], ['4x8', '']] },
@@ -397,8 +399,6 @@
           { exId: 'curl_barra', role: 'acc', weeks: [['3x12', ''], ['3x12', ''], ['3x12', ''], ['3x12', ''], ['3x12', '']] }
         ] },
         { name: 'Día 3', focus: 'Sentadilla con pausa · espalda · glúteos · hombros',
-          warmup: ['Open book en estocada contra la pared: 3×6 por lado', 'Bicho muerto: 3×6 por lado', 'Psoas e isquios: 3×6 por lado'],
-          finisher: { title: 'Circuito final: 4 vueltas', items: ['Vitalizaciones: 20 s', 'Mountain climbers laterales: 10 por lado', 'Salto tijera en step: 20 s'] },
           items: [
           { exId: 'sentadilla', role: 'main', note: 'Pausa de 3 segundos abajo en cada repetición.', weeks: [['4x5', ''], ['3x5 1x4', ''], ['2x5 2x4', ''], ['1x5 3x4', ''], ['1x5 4x4', '']] },
           { exId: 'jalon', role: 'main', weeks: [['4x6', ''], ['4x6', ''], ['4x6', ''], ['4x6', ''], ['4x6', '']] },
@@ -1603,6 +1603,7 @@
   // Inicio
   // ------------------------------------------------------------------
   upgradeTemplates(S);
+  if (S.needSave) { delete S.needSave; save(); }
   if (S.upgradedMsg) { const m = S.upgradedMsg; delete S.upgradedMsg; save(); setTimeout(() => toast(m), 400); }
   render();
   if (S.active) {
